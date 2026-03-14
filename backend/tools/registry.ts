@@ -67,7 +67,6 @@ export class ToolRegistry {
    * @throws 如果工具不存在
    */
   async execute(name: string, args: Record<string, unknown>): Promise<string> {
-    // process.stdout.write(`\n⚙️ [ToolCall] name=${name} args=${JSON.stringify(args)}\n`)
     const handler = this.getHandler(name)
     if (!handler) {
       return `错误：未知工具 "${name}"`

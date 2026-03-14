@@ -24,18 +24,11 @@ export class SessionManager {
   }
 
   async getOrCreateSession(id: string) {
-    // let exist = true
     let messages = []
-    try {
+    if (this.entrys.includes(id + EXT)) {
       const file = await Bun.file(path.join(this.sessionPath, id + EXT)).text()
       messages = JSON.parse(file)
-    } catch (error: any) {
-      if (error.code === 'ENOENT') {
-        console.error('File does not exists')
-      }
-      // exist = false
     }
-
     return new Session(id, messages)
   }
 

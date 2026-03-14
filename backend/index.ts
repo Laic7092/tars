@@ -7,7 +7,9 @@ import { SessionManager } from './session'
 import { ConfigLoader } from './config'
 import { ToolRegistry } from './tools/registry'
 import { Command } from 'commander'
-import { CliChannel, WebChannel } from './channel'
+import { CliChannel } from './channels/cli'
+import { WebChannel } from './channels/web'
+import { DingDingChannel } from './channels/dingding'
 import bus from './bus'
 
 const program = new Command()
@@ -29,6 +31,7 @@ const useTars = async () => {
     sessionManager,
     toolRegistry,
     loop,
+    bus,
   }
 }
 
@@ -48,7 +51,7 @@ program
   })
 
 program
-  .command('serve')
+  .command('web')
   .description('Start Web Service')
   .action(async () => {
     try {
@@ -72,10 +75,23 @@ program
 
 // agent 命令：启动交互式对话
 program
-  .command('agent')
+  .command('cli')
+  .option('--logs', 'show log')
   .description('Start interactive agent session')
-  .action(async () => {
-    const tars = await useTars()
+  .action(async (options) => {
+    const { bus } = await useTars()
+    if (options.logs) {
+      bus.on('ToolCall', ({ name, args }: any) => {
+        process.stdout.write(`\n⚙️  [ToolCall] name=${name} args=${JSON.stringify(args)}\n`)
+      })
+      bus.on('ToolResult', ({ result }: any) => {
+        process.stdout.write(
+          `\n⚙️  [ToolResult] ${result.slice(0, 100) + (result.length > 100 ? '' : '...')}\n`,
+        )
+      })
+    }
+
+    bus.on('Stream', (_: string) => process.stdout.write(_))
 
     console.log('\n🤖 对话开始！（"q" 退出对话，输入消息与 AI 交互）\n')
 
@@ -86,7 +102,7 @@ program
       prompt: prompt,
     })
 
-    const cb = (_: any) => {
+    const cb = () => {
       console.log()
       rl.prompt()
     }
@@ -115,6 +131,35 @@ program
     rl.on('close', () => {
       process.exit(0)
     })
+  })
+
+// dingding 命令：启动钉钉机器人（Stream 模式）
+program
+  .command('dingding')
+  .description('Start DingDing bot channel (Stream mode)')
+  .requiredOption('--client-id <clientId>', 'DingDing client ID (AppKey)')
+  .requiredOption('--client-secret <clientSecret>', 'DingDing client secret (AppSecret)')
+  .action(async (options) => {
+    try {
+      const tars = await useTars()
+
+      const config = {
+        clientId: options.clientId,
+        clientSecret: options.clientSecret,
+      }
+
+      // 创建 DingDingChannel
+      const dingDingChannel = new DingDingChannel(bus, config)
+
+      // 优雅退出
+      process.on('SIGINT', () => {
+        dingDingChannel.stop()
+        process.exit(0)
+      })
+    } catch (error) {
+      console.error(error)
+      process.exit(1)
+    }
   })
 
 program.parse(process.argv)

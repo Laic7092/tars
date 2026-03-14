@@ -1,0 +1,11 @@
+- [x] 创建sessionManger
+- [] spawn + subAgent
+- [] cron
+- [] heartbeat
+- [] skills
+- [] 完善config
+- [] log & err
+- [x] web页面优化，改用vite+react+antd X 
+- [] srcurity
+- [] bus重构
+- [] 强大但是安全的Bun process

@@ -24,6 +24,7 @@ export class Bus {
   }
 }
 
-type EventName = 'InMsg' | 'OutMsg'
+type AgentInternal = 'Stream' | 'ToolCall' | 'ToolResult'
+type EventName = 'InMsg' | 'OutMsg' | AgentInternal
 
 export default new Bus()

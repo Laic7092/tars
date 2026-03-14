@@ -37,4 +37,4 @@ RUN bun index.js onboard
 
 EXPOSE 3000
 
-CMD ["bun", "index.js", "serve"]
+CMD ["bun", "index.js", "dingding" , "--client-id" , "dinglpi9ublzrr92mzcz","--client-secret","M50VbTa568BPzlLH9at2j2UPcSQn0UC8DQi_Kz27abRcEVd1Pm-BG6zNj89t7t8N"]

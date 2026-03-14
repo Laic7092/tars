@@ -1,7 +1,7 @@
 import type { Bus } from './bus'
 import type { ContextBuilder } from './context'
 import type { OllamaProvider } from './provider'
-import { SessionManager, type Session } from './session'
+import { SessionManager } from './session'
 import { ToolRegistry } from './tools/registry'
 import type { Message, ToolCall, Tool } from './types'
 
@@ -71,7 +71,7 @@ export class AgentLoop {
         let content = ''
         for await (const res of ctrl) {
           content += res.message.content
-          // process.stdout.write(res.message.content)
+          this.bus?.emit('Stream', res.message.content)
           res.message.tool_calls && tool_calls.push(...res.message.tool_calls)
         }
         finalContent.push(content)
@@ -82,7 +82,9 @@ export class AgentLoop {
             const name = toolCall.function.name
             const args = toolCall.function.arguments
 
+            this.bus?.emit('ToolCall', { name, args })
             const result = await this.toolRegistry.execute(name, args)
+            this.bus?.emit('ToolResult', { name, args, result })
             this.context.addToolResult(messages, result, name, toolCall.id)
             toolUsed.push(name)
           }

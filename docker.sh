@@ -1,2 +1,2 @@
-docker build -t brk .
-docker run --network=host brk
+docker build -t tars .
+docker run --network=host tars

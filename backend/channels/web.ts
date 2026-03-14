@@ -1,71 +1,20 @@
 import { join } from 'node:path'
-import type { Bus } from './bus'
-import type { SessionManager } from './session'
+import type { Bus } from '../bus'
+import type { SessionManager } from '../session'
+import { BaseChannel } from './base'
+import type { ChannelMessage } from './types'
+import { DEFAULT_SESSION_ID } from './types'
 
-export class ChannelManager {
-  constructor() {}
-}
-
-const DEFALUT_SESSION_ID = 'default'
-
-type InMsg = {
-  channelId: string
-  sessionId: string
-  message: string
-  content: string
-}
-type outMsg = string
-
-interface parsedOutMsg {
-  channelId: string
-  sessionId: string
-  message: string
-  content: string
-}
-
-abstract class BaseChannel {
-  abstract send(msg: outMsg): Promise<void>
-  abstract receive(msg: InMsg): Promise<void>
-}
-
-export class CliChannel implements BaseChannel {
-  bus: Bus
-  id: string
-  cb: (...args: any) => void
-  constructor(bus: Bus, cb: (...args: any) => void) {
-    this.id = 'CLI'
-    this.bus = bus
-
-    this.cb = cb
-    bus.on('InMsg', this.receive.bind(this))
-  }
-  async send(msg: outMsg): Promise<void> {
-    msg = msg + ''
-    this.bus.emit('OutMsg', {
-      channelId: this.id,
-      sessionId: `${this.id}-${DEFALUT_SESSION_ID}`,
-      message: msg,
-    })
-  }
-  async receive(msg: InMsg): Promise<void> {
-    if (msg.channelId !== this.id) return
-    typeof this.cb === 'function' && this.cb(msg)
-  }
-}
-
-export class WebChannel implements BaseChannel {
-  bus: Bus
-  id = 'WEB'
+export class WebChannel extends BaseChannel {
+  readonly id = 'WEB'
   private wsClients = new Set<any>()
   private server: any
 
   constructor(bus: Bus, sessionManager: SessionManager) {
-    this.bus = bus
+    super(bus)
 
-    // 监听 Bus 消息，推送给客户端
-    bus.on('InMsg', this.receive.bind(this))
+    this.bus.on('InMsg', this.receive.bind(this))
 
-    // 创建 HTTP + WebSocket 服务器
     this.server = Bun.serve({
       port: 3000,
       fetch: (req: Request, server: any) => {
@@ -104,10 +53,9 @@ export class WebChannel implements BaseChannel {
         },
         message: (ws: any, message: any) => {
           console.log('收到消息:', message)
-          // 收到消息 → 发送到 Bus
           this.bus.emit('OutMsg', {
             channelId: this.id,
-            sessionId: `${this.id}-${DEFALUT_SESSION_ID}`,
+            sessionId: `${this.id}-${DEFAULT_SESSION_ID}`,
             message: message.toString(),
           })
         },
@@ -118,22 +66,21 @@ export class WebChannel implements BaseChannel {
       },
     })
 
-    console.log(`WEB服务运行在：http://localhost:3000`)
+    console.log(`WEB 服务运行在：http://localhost:3000`)
   }
 
   async send(msg: string): Promise<void> {
-    // 推送给所有连接的客户端
     this.wsClients.forEach((ws) => {
       ws.send(msg)
     })
   }
 
-  async receive(msg: InMsg): Promise<void> {
+  async receive(msg: ChannelMessage): Promise<void> {
     if (msg.channelId !== this.id) return
-    this.send(msg.message)
+    await this.send(msg.message)
   }
 
-  stop() {
+  async stop(): Promise<void> {
     this.server.stop()
   }
 }

@@ -1,9 +1,9 @@
 // @ts-nocheck
-import AGENT from './AGENT.md'
-import SOUL from './SOUL.md'
-import USER from './USER.md'
-import TOOLS from './TOOLS.md'
-import MEMORY from './memory/MEMORY.md'
+import AGENT from './AGENT.md' with { type: 'text' }
+import SOUL from './SOUL.md' with { type: 'text' }
+import USER from './USER.md' with { type: 'text' }
+import TOOLS from './TOOLS.md' with { type: 'text' }
+import MEMORY from './memory/MEMORY.md' with { type: 'text' }
 
 export const templates = {
   'AGENT.md': AGENT,
