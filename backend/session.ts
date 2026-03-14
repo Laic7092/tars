@@ -29,7 +29,7 @@ export class SessionManager {
     try {
       const file = await Bun.file(path.join(this.sessionPath, id + EXT)).text()
       messages = JSON.parse(file)
-    } catch (error) {
+    } catch (error: any) {
       if (error.code === 'ENOENT') {
         console.error('File does not exists')
       }

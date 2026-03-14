@@ -37,4 +37,4 @@ RUN bun index.js onboard
 
 EXPOSE 3000
 
-CMD ["bun", "index.js", "gateway"]
+CMD ["bun", "index.js", "serve"]

@@ -14,6 +14,7 @@
     "@ant-design/x": "^2.4.0",
     "@ant-design/x-markdown": "^2.4.0",
     "antd": "^6.3.2",
+    "oxfmt": "^0.40.0",
     "react": "^19.2.4",
     "react-dom": "^19.2.4"
   },

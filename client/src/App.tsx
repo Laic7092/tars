@@ -194,10 +194,7 @@ const App = () => {
         icon={<ToolOutlined />}
       >
         <FloatButton icon={statusIcon} onClick={connectWs} />
-        <FloatButton
-          icon={<RedoOutlined />}
-          onClick={() => window.location.reload()}
-        />
+        <FloatButton icon={<RedoOutlined />} onClick={() => window.location.reload()} />
       </FloatButton.Group>
 
       <Bubble.List className="bubble-list" style={{ flex: 1, overflow: 'auto' }} items={messages} />

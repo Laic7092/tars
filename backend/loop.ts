@@ -71,7 +71,7 @@ export class AgentLoop {
         let content = ''
         for await (const res of ctrl) {
           content += res.message.content
-          process.stdout.write(res.message.content)
+          // process.stdout.write(res.message.content)
           res.message.tool_calls && tool_calls.push(...res.message.tool_calls)
         }
         finalContent.push(content)

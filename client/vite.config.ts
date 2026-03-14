@@ -10,10 +10,13 @@ export default defineConfig({
       '/session': {
         target: 'http://localhost:3000',
       },
+      '/download': {
+        target: 'http://localhost:3000',
+      },
       '/ws': {
         target: 'http://localhost:3000',
-        ws: true
-      }
+        ws: true,
+      },
     },
   },
   build: {

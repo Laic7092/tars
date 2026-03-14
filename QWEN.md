@@ -29,7 +29,7 @@ Tars 是一个基于 Ollama 的 AI 代理系统，支持 CLI 和 Web 两种交�
 ```
 brk/
 ├── backend/           # 后端服务
-│   ├── index.ts       # 入口文件（CLI 命令：onboard/gateway/agent）
+│   ├── index.ts       # 入口文件（CLI 命令：onboard/serve/agent）
 │   ├── loop.ts        # AI 代理循环
 │   ├── provider.ts    # Ollama 提供商
 │   ├── context.ts     # 上下文构建器
@@ -42,7 +42,6 @@ brk/
 │   │   ├── fs.ts      # 文件系统工具
 │   │   ├── shell.ts   # Shell 命令工具
 │   │   └── web.ts     # Web 工具
-│   └── service/       # Web 服务
 ├── client/            # 前端应用
 │   ├── src/           # React 源码
 │   ├── public/        # 静态资源
@@ -63,7 +62,7 @@ brk/
 # 或手动启动
 cd client && bun run dev        # 前端开发服务器
 bun backend/index.ts onboard    # 初始化配置
-bun backend/index.ts gateway    # 启动 Web 服务
+bun backend/index.ts serve      # 启动 Web 服务
 ```
 
 ### CLI 模式
@@ -92,7 +91,7 @@ docker run -p 3000:3000 tars
 | 命令 | 说明 |
 |------|------|
 | `bun backend/index.ts onboard` | 执行一次性初始化配置 |
-| `bun backend/index.ts gateway` | 启动 Web 服务（端口 3000） |
+| `bun backend/index.ts serve` | 启动 Web 服务（端口 3000） |
 | `bun backend/index.ts agent` | 启动 CLI 交互式对话 |
 | `cd client && bun run dev` | 前端开发服务器 |
 | `cd client && bun run build` | 前端生产构建 |

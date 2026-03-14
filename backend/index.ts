@@ -9,7 +9,6 @@ import { ToolRegistry } from './tools/registry'
 import { Command } from 'commander'
 import { CliChannel, WebChannel } from './channel'
 import bus from './bus'
-import { startWebServer } from './service/webServer'
 
 const program = new Command()
 
@@ -49,19 +48,25 @@ program
   })
 
 program
-  .command('gateway')
-  .description('Start Service')
+  .command('serve')
+  .description('Start Web Service')
   .action(async () => {
     try {
       const tars = await useTars()
 
-      const { setChannel, cb: cb1 } = startWebServer(tars.sessionManager)
+      // 创建 WebChannel（内部自动启动 HTTP + WebSocket 服务器）
+      const webChannel = new WebChannel(bus, tars.sessionManager)
 
-      const webChannel = new WebChannel(bus, cb1)
+      console.log('\n按 Ctrl+C 停止服务\n')
 
-      setChannel(webChannel)
+      // 优雅退出
+      process.on('SIGINT', () => {
+        webChannel.stop()
+        process.exit(0)
+      })
     } catch (error) {
       console.error(error)
+      process.exit(1)
     }
   })
 
@@ -81,7 +86,7 @@ program
       prompt: prompt,
     })
 
-    const cb = (e) => {
+    const cb = (_: any) => {
       console.log()
       rl.prompt()
     }
