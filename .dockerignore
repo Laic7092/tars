@@ -1,0 +1,35 @@
+# 依赖
+node_modules
+bun.lockb
+
+# 构建产物
+bin/
+dist/
+
+# Docker 相关
+Dockerfile*
+docker-compose*
+.dockerignore
+
+# Git
+.git
+.gitignore
+
+# 文档
+README.md
+LICENSE
+docs/
+
+# IDE
+.vscode
+.idea
+.editorconfig
+
+# 其他
+.env
+.env.*
+*.log
+coverage/
+.husky
+Makefile
+helm-charts
