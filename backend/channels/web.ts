@@ -1,16 +1,17 @@
-import { join } from 'node:path'
+import path, { join } from 'node:path'
 import type { Bus } from '../bus'
-import type { SessionManager } from '../session'
 import { BaseChannel } from './base'
 import type { ChannelMessage } from './types'
 import { DEFAULT_SESSION_ID } from './types'
+import { SESSION_PATH, WORKSPACE_PATH } from '../config'
 
 export class WebChannel extends BaseChannel {
   readonly id = 'WEB'
+  readonly root = 'dist'
   private wsClients = new Set<any>()
   private server: any
 
-  constructor(bus: Bus, sessionManager: SessionManager) {
+  constructor(bus: Bus) {
     super(bus)
 
     this.bus.on('InMsg', this.receive.bind(this))
@@ -18,33 +19,27 @@ export class WebChannel extends BaseChannel {
     this.server = Bun.serve({
       port: 3000,
       fetch: (req: Request, server: any) => {
-        const url = new URL(req.url)
-
-        // WebSocket 升级
-        if (url.pathname === '/ws') {
-          const upgraded = server.upgrade(req)
-          if (!upgraded) {
-            return new Response('WebSocket upgrade failed', { status: 400 })
-          }
+        if (server.upgrade(req)) {
           return
         }
 
-        // 静态文件
-        const ROOT = 'dist'
-        if (url.pathname === '/') {
-          return new Response(Bun.file(join(ROOT, 'index.html')))
-        } else if (url.pathname === '/session') {
-          const channel = url.searchParams.get('channel')
-          const id = url.searchParams.get('id')
-          const file = sessionManager.getRaw(`${channel}-${id}`)
-          return new Response(file, {
-            headers: {
-              'Content-Type': 'application/json',
-            },
-          })
-        } else {
-          return new Response(Bun.file(join(ROOT, url.pathname)))
-        }
+        return new Response(Bun.file(join(this.root, new URL(req.url).pathname)))
+
+        // return new Response("404 NOT FOUND", { status: 404 });
+      },
+      routes: {
+        '/': Bun.file(join(this.root, 'index.html')),
+        '/session/:id': async (req) => {
+          const p = path.join(SESSION_PATH, req.params.id + '.json')
+          const e = await Bun.file(p).exists()
+          console.log(p, e)
+          return e ? new Response(Bun.file(p)) : new Response('[]')
+        },
+        '/download': (req) => {
+          const url = new URL(req.url)
+          const path = url.searchParams.get('path') as string
+          return new Response(Bun.file(join(WORKSPACE_PATH, path)))
+        },
       },
       websocket: {
         open: (ws: any) => {
@@ -63,6 +58,9 @@ export class WebChannel extends BaseChannel {
           console.log('WebSocket 连接已关闭', code, reason)
           this.wsClients.delete(ws)
         },
+      },
+      error(error) {
+        console.error(error)
       },
     })
 

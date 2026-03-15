@@ -1,20 +1,18 @@
-import { defineConfig } from 'vite'
-import react from '@vitejs/plugin-react'
+import { defineConfig } from "vite";
+import react from "@vitejs/plugin-react";
 
 // https://vite.dev/config/
 export default defineConfig({
   plugins: [react()],
   server: {
-    allowedHosts: ['brk.fucku.top'],
+    allowedHosts: ["brk.fucku.top"],
     proxy: {
-      '/session': {
-        target: 'http://localhost:3000',
+      "/api/session": {
+        target: "http://localhost:3000",
+        rewrite: (path) => path.replace(/^\/api/, ""),
       },
-      '/download': {
-        target: 'http://localhost:3000',
-      },
-      '/ws': {
-        target: 'http://localhost:3000',
+      "/ws": {
+        target: "ws://localhost:3000",
         ws: true,
       },
     },
@@ -25,22 +23,22 @@ export default defineConfig({
         codeSplitting: {
           groups: [
             {
-              name: 'react-vendor',
+              name: "react-vendor",
               test: /node_modules[\\/]react/,
               priority: 20,
             },
             {
-              name: 'ui-vendor',
+              name: "ui-vendor",
               test: /node_modules[\\/]antd/,
               priority: 15,
             },
             {
-              name: 'ui-vendor1',
+              name: "ui-vendor1",
               test: /node_modules[\\/]@ant-design/,
               priority: 10,
             },
             {
-              name: 'vendor',
+              name: "vendor",
               test: /node_modules/,
               priority: 5,
             },
@@ -49,4 +47,4 @@ export default defineConfig({
       },
     },
   },
-})
+});

@@ -67,7 +67,7 @@ export class AgentLoop {
           model: 'qwen3.5:9b',
           tools: allTools as Tool[],
         })
-        let tool_calls = []
+        let tool_calls: ToolCall[] = []
         let content = ''
         for await (const res of ctrl) {
           content += res.message.content
@@ -75,7 +75,7 @@ export class AgentLoop {
           res.message.tool_calls && tool_calls.push(...res.message.tool_calls)
         }
         finalContent.push(content)
-        this.context.addAssistMsg(messages, content, tool_calls as ToolCall[] | undefined)
+        this.context.addAssistMsg(messages, content, tool_calls.length > 0 ? tool_calls : void 0)
 
         if (tool_calls && tool_calls.length > 0) {
           for (const toolCall of tool_calls as ToolCall[]) {

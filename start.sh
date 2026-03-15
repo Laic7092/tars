@@ -16,7 +16,7 @@ else
             ;;
         web)
             cd client && bun run dev &
-            bun backend/index.ts serve
+            bun backend/index.ts web
             ;;
         dingding)
             bun backend/index.ts dingding \
