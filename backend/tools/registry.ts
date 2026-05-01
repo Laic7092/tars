@@ -4,6 +4,9 @@ import type { ToolHandler } from './base'
 import { fsTools, fsHandlers } from './fs'
 import { shellTools, shellHandlers } from './shell'
 import { webTools, webHandlers } from './web'
+import { spawnTools, spawnHandlers } from './spawn'
+import { cronTools } from './cron'
+import { skillTools } from './skill'
 
 /**
  * 工具注册表类
@@ -19,6 +22,9 @@ export class ToolRegistry {
     this.registerTools(fsTools, fsHandlers)
     this.registerTools(shellTools, shellHandlers)
     this.registerTools(webTools, webHandlers)
+    this.registerTools(spawnTools, spawnHandlers)
+    this.registerTools(cronTools, {})
+    this.registerTools(skillTools, {})
   }
 
   /**
@@ -27,8 +33,11 @@ export class ToolRegistry {
    * @param toolHandlers 工具处理函数映射
    */
   registerTools(toolDefs: Tool[], toolHandlers: Record<string, ToolHandler>): void {
+    const existing = new Set(this.tools.map((t) => t.function.name))
     for (const tool of toolDefs) {
-      this.tools.push(tool)
+      if (!existing.has(tool.function.name)) {
+        this.tools.push(tool)
+      }
     }
     for (const [name, handler] of Object.entries(toolHandlers)) {
       this.handlers[name] = handler

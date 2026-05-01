@@ -1,16 +1,26 @@
 import type { Bus } from './bus'
 import type { ContextBuilder } from './context'
-import type { OllamaProvider } from './provider'
 import { SessionManager } from './session'
 import { ToolRegistry } from './tools/registry'
 import type { Message, ToolCall, Tool } from './types'
 
+interface ChatParams {
+  messages: Message[]
+  model?: string
+  tools?: Tool[]
+}
+
+interface Provider {
+  chat(req: ChatParams): Promise<AsyncIterable<{ message: { content: string; tool_calls?: ToolCall[] } }>>
+}
+
 interface Deps {
-  provider: OllamaProvider
+  provider: Provider
   context: ContextBuilder
   sessionManager: SessionManager
   toolRegistry: ToolRegistry
   bus?: Bus
+  model?: string
 }
 
 interface Msg {
@@ -20,11 +30,12 @@ interface Msg {
 }
 
 export class AgentLoop {
-  provider: OllamaProvider
+  provider: Provider
   context: ContextBuilder
   sessionManager: SessionManager
   toolRegistry: ToolRegistry
   bus?: Bus
+  model: string
   maxIteration = 20
 
   constructor(deps: Deps) {
@@ -33,6 +44,7 @@ export class AgentLoop {
     this.sessionManager = deps.sessionManager
     this.toolRegistry = deps.toolRegistry
     this.bus = deps.bus
+    this.model = deps.model ?? 'qwen3.5:9b'
 
     this.bus?.on('OutMsg', this.processMessage.bind(this))
   }
@@ -42,6 +54,7 @@ export class AgentLoop {
       const session = await this.sessionManager.getOrCreateSession(sessionId)
 
       const initialMessages = await this.context.buildMessages(session.messages, message)
+
       const { finalContent, finalMessages } = await this.runAgentLoop(initialMessages, arguments[0])
       session.messages.push(...finalMessages.slice(session.messages.length + 1))
       this.sessionManager.saveSession(session)
@@ -51,7 +64,9 @@ export class AgentLoop {
         message: finalContent.join('\n'),
       })
       return finalContent.join('\n')
-    } catch (error) {}
+    } catch (error) {
+      console.error(error)
+    }
   }
 
   private async runAgentLoop(initialMessages: Message[], ctx: Msg) {
@@ -64,7 +79,7 @@ export class AgentLoop {
       for (let iteration = 0; iteration < this.maxIteration; iteration++) {
         const ctrl = await this.provider.chat({
           messages: messages,
-          model: 'qwen3.5:9b',
+          model: this.model,
           tools: allTools as Tool[],
         })
         let tool_calls: ToolCall[] = []

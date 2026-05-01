@@ -1,8 +1,8 @@
 - [x] 创建sessionManger
-- [] spawn + subAgent
-- [] cron
-- [] heartbeat
-- [] skills
+- [x] spawn + subAgent
+- [x] cron
+- [x] heartbeat
+- [x] skills
 - [] 完善config
 - [] log & err
 - [x] web页面优化，改用vite+react+antd X 

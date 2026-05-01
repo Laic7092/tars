@@ -1,6 +1,10 @@
 import type { Message } from './types'
 import path from 'node:path'
-import { readdirSync } from 'node:fs'
+import { existsSync, readdirSync } from 'node:fs'
+import type { isForInitializer } from 'typescript'
+import type { inherits } from 'node:util'
+import { readdir } from 'node:fs/promises'
+import { mkdir } from 'node:fs/promises'
 // ${cli}-${sessionId}
 
 // interface deps {
@@ -12,11 +16,17 @@ const EXT = '.json'
 
 export class SessionManager {
   sessionPath: string
-  entrys: string[]
+  entrys: string[] = []
   constructor(sessionPath: string) {
     this.sessionPath = sessionPath
+  }
 
-    this.entrys = readdirSync(this.sessionPath)
+  async init() {
+    if (existsSync(this.sessionPath)) {
+      this.entrys = await readdir(this.sessionPath)
+    } else {
+      await mkdir(this.sessionPath, { recursive: true })
+    }
   }
 
   loadEntrys() {

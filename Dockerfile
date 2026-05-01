@@ -16,7 +16,7 @@ COPY backend/ ./backend/
 COPY client/ ./client/
 
 # 构建前端和后端
-RUN bun build ./backend/index.ts ./backend/templates/index.ts \
+RUN bun build ./backend/index.ts ./backend/templates/index.ts  ./backend/subAgent.ts \
     --splitting \
     --outdir ./backend/bin \
     --target bun \

@@ -1,10 +1,16 @@
 {
   "name": "tars",
+  "version": "0.0.1",
   "module": "index.ts",
   "type": "module",
   "private": true,
+  "workspaces": [
+    "/backend",
+    "/client"
+  ],
   "scripts": {
-    "start": "./dev.sh cli",
+    "start": "./start.sh cli",
+    
     "docker": "./docker.sh"
   },
   "devDependencies": {

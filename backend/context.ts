@@ -1,11 +1,14 @@
 import path from 'node:path'
 import type { Message, ToolCall } from './types'
 import { readdir } from 'node:fs/promises'
+import type { SkillsManager } from './skills'
 
 export class ContextBuilder {
   workspace: string
-  constructor(workspace: string) {
+  private skillsManager?: SkillsManager
+  constructor(workspace: string, skillsManager?: SkillsManager) {
     this.workspace = workspace
+    this.skillsManager = skillsManager
   }
 
   async loadSystemPrompt() {
@@ -36,10 +39,15 @@ export class ContextBuilder {
   }
 
   async buildMessages(history: Message[], curMsg: string): Promise<Message[]> {
+    const parts = [await this.loadSystemPrompt()]
+    const skillsPrompt = this.skillsManager?.getAvailablePrompt()
+    if (skillsPrompt) parts.push(skillsPrompt)
+    parts.push(await this.loadMemory())
+
     return [
       {
         role: 'system',
-        content: [await this.loadSystemPrompt(), await this.loadMemory()].join('\n\n---\n\n'),
+        content: parts.join('\n\n---\n\n'),
       },
       ...history,
       {

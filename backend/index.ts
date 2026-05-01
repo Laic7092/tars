@@ -2,6 +2,7 @@
 import { createInterface } from 'node:readline'
 import { ContextBuilder } from './context'
 import { OllamaProvider } from './provider'
+import { DeepSeekProvider } from './deepseek-provider'
 import { AgentLoop } from './loop'
 import { SessionManager } from './session'
 import { ConfigLoader } from './config'
@@ -10,6 +11,11 @@ import { Command } from 'commander'
 import { CliChannel } from './channels/cli'
 import { WebChannel } from './channels/web'
 import { DingDingChannel } from './channels/dingding'
+import { CronManager } from './cron'
+import { HeartbeatManager } from './heartbeat'
+import { cronTools } from './tools/cron'
+import { skillTools } from './tools/skill'
+import { SkillsManager } from './skills'
 import bus from './bus'
 
 const program = new Command()
@@ -17,11 +23,39 @@ const program = new Command()
 const useTars = async () => {
   const configLoader = new ConfigLoader()
   const config = configLoader.loadConfig()
-  const context = new ContextBuilder(config.workspace)
-  const provider = new OllamaProvider()
+
+  const skillsManager = new SkillsManager(config.workspace)
+  await skillsManager.init()
+
+  const context = new ContextBuilder(config.workspace, skillsManager)
+
+  const useDeepSeek = Boolean(Bun.env.DEEPSEEK_API_KEY)
+  const provider = useDeepSeek ? new DeepSeekProvider() : new OllamaProvider()
+  const model = useDeepSeek ? (Bun.env.DEEPSEEK_MODEL ?? 'deepseek-chat') : 'qwen3.5:9b'
   const sessionManager = new SessionManager(config.session)
+  await sessionManager.init()
   const toolRegistry = new ToolRegistry()
-  const loop = new AgentLoop({ provider, context, sessionManager, toolRegistry, bus })
+
+  const cronManager = new CronManager()
+  await cronManager.init()
+  toolRegistry.registerTools(cronTools, {
+    cron_add: (args) => cronManager.add(args),
+    cron_list: () => cronManager.list(),
+    cron_remove: (args) => cronManager.remove(args),
+  })
+  toolRegistry.registerTools(skillTools, {
+    skill: async (args) => {
+      const name = String(args.name ?? '')
+      const content = skillsManager.get(name)
+      if (!content) return `Skill "${name}" 不存在。可用skills: ${skillsManager.list().join(', ') || '(无)'}`
+      return content
+    },
+  })
+
+  const heartbeatManager = new HeartbeatManager(config.workspace)
+  heartbeatManager.start()
+
+  const loop = new AgentLoop({ provider, context, sessionManager, toolRegistry, bus, model })
 
   return {
     configLoader,
@@ -32,6 +66,8 @@ const useTars = async () => {
     toolRegistry,
     loop,
     bus,
+    cronManager,
+    heartbeatManager,
   }
 }
 
@@ -63,7 +99,9 @@ program
       console.log('\n按 Ctrl+C 停止服务\n')
 
       // 优雅退出
-      process.on('SIGINT', () => {
+      process.on('SIGINT', async () => {
+        await tars.cronManager.shutdown()
+        tars.heartbeatManager.stop()
         webChannel.stop()
         process.exit(0)
       })
@@ -79,7 +117,8 @@ program
   .option('--logs', 'show log')
   .description('Start interactive agent session')
   .action(async (options) => {
-    const { bus } = await useTars()
+    const tars = await useTars()
+    const { bus } = tars
     if (options.logs) {
       bus.on('ToolCall', ({ name, args }: any) => {
         process.stdout.write(`\n⚙️  [ToolCall] name=${name} args=${JSON.stringify(args)}\n`)
@@ -128,7 +167,9 @@ program
       channel.send(input)
     })
 
-    rl.on('close', () => {
+    rl.on('close', async () => {
+      await tars.cronManager.shutdown()
+      tars.heartbeatManager.stop()
       process.exit(0)
     })
   })
@@ -152,7 +193,9 @@ program
       const dingDingChannel = new DingDingChannel(bus, config)
 
       // 优雅退出
-      process.on('SIGINT', () => {
+      process.on('SIGINT', async () => {
+        await tars.cronManager.shutdown()
+        tars.heartbeatManager.stop()
         dingDingChannel.stop()
         process.exit(0)
       })
