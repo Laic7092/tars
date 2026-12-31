@@ -1,0 +1,7 @@
+{
+  "name": "tars",
+  "private": true,
+  "dependencies": {
+    "@earendil-works/pi-ai": "^1.12.0"
+  }
+}

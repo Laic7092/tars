@@ -1,0 +1,11 @@
+{
+  "version": 2,
+  "packages": [
+    {
+      "name": "tars-native",
+      "version": "0.1.0",
+      "path": "ext/tars-native",
+      "module": "tars-native"
+    }
+  ]
+}

@@ -1,0 +1,4 @@
+.nsh/
+target/
+node_modules/
+ext/tars-native/target

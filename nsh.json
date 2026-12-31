@@ -1,0 +1,45 @@
+{
+  "name": "Tars",
+  "id": "com.example.tars",
+  "version": "1.0.0",
+  "build": 1,
+  "dependencies": {
+    "tars-native": {
+      "path": "ext/tars-native"
+    }
+  },
+  "capabilities": {
+    "network": {
+      "hosts": [
+        "api.ant-ling.com",
+        "api.cerebras.ai",
+        "api.deepseek.com",
+        "api.fireworks.ai",
+        "api.groq.com",
+        "api.individual.githubcopilot.com",
+        "api.kimi.com",
+        "api.moonshot.ai",
+        "api.moonshot.cn",
+        "api.together.ai",
+        "api.xiaomimimo.com",
+        "api.z.ai",
+        "inference.baseten.co",
+        "integrate.api.nvidia.com",
+        "open.bigmodel.cn",
+        "opencode.ai",
+        "openrouter.ai",
+        "registry.npmjs.org",
+        "router.huggingface.co",
+        "token-plan-ams.xiaomimimo.com",
+        "token-plan-cn.xiaomimimo.com",
+        "token-plan-sgp.xiaomimimo.com",
+        "token-plan.maas.qianwenaiapi.com",
+        "token-plan.maas.qwencloudapi.com"
+      ]
+    },
+    "application": true
+  },
+  "tui": {
+    "pointsPerCell": "8x16"
+  }
+}
